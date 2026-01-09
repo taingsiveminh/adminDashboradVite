@@ -1,0 +1,271 @@
+.appShell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(26, 26, 26, 0.6);
+  backdrop-filter: blur(10px);
+}
+
+.topbarInner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brandTitle {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brandMeta {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navLink {
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.navLink:hover {
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.navLinkActive {
+  color: rgba(255, 255, 255, 0.95);
+  background: rgba(100, 108, 255, 0.18);
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 16px 32px;
+}
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.pageSubtitle {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(26, 26, 26, 0.5);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 12px;
+}
+
+.col4 {
+  grid-column: span 12;
+}
+
+.col6 {
+  grid-column: span 12;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.kpiValue {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.formCard {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.input {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(26, 26, 26, 0.35);
+  color: rgba(255, 255, 255, 0.9);
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.input:focus {
+  outline: none;
+  border-color: rgba(100, 108, 255, 0.65);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.btnPrimary {
+  border-radius: 10px;
+  border: 1px solid rgba(100, 108, 255, 0.55);
+  background: rgba(100, 108, 255, 0.2);
+  color: rgba(255, 255, 255, 0.95);
+  padding: 10px 12px;
+}
+
+.btnGhost {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  padding: 10px 12px;
+}
+
+.muted {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.table th {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 600;
+}
+
+.codeBlock {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+@media (min-width: 900px) {
+  .col4 {
+    grid-column: span 4;
+  }
+  .col6 {
+    grid-column: span 6;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .topbar {
+    border-bottom-color: rgba(33, 53, 71, 0.14);
+    background: rgba(249, 249, 249, 0.65);
+  }
+
+  .brandMeta {
+    color: rgba(33, 53, 71, 0.65);
+  }
+
+  .navLink {
+    color: rgba(33, 53, 71, 0.85);
+  }
+
+  .navLink:hover {
+    color: rgba(33, 53, 71, 0.95);
+    background: rgba(33, 53, 71, 0.06);
+  }
+
+  .navLinkActive {
+    background: rgba(100, 108, 255, 0.14);
+  }
+
+  .card {
+    border-color: rgba(33, 53, 71, 0.14);
+    background: rgba(249, 249, 249, 0.8);
+  }
+
+  .pageSubtitle,
+  .kpiLabel,
+  .label,
+  .muted,
+  .table th {
+    color: rgba(33, 53, 71, 0.65);
+  }
+
+  .input {
+    border-color: rgba(33, 53, 71, 0.16);
+    background: #ffffff;
+    color: rgba(33, 53, 71, 0.92);
+  }
+
+  .codeBlock {
+    color: rgba(33, 53, 71, 0.85);
+  }
+}
