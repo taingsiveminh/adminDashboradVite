@@ -1,4 +1,13 @@
 {
+  "name": "ecommer-admin-dash-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix admin-dashboard run dev",
+    "build": "npm --prefix admin-dashboard run build",
+    "preview": "npm --prefix admin-dashboard run preview",
+    "lint": "npm --prefix admin-dashboard run lint",
+    "postinstall": "npm --prefix admin-dashboard install"
+  },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
     "antd": "^6.1.4",
