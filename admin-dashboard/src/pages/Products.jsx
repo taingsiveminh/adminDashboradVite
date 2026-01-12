@@ -1,5 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Card, Space, Table, Tag, Typography } from "antd";
+import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Alert, Button, Card, Input, Space, Table, Typography } from "antd";
+import PageContainer from "../components/PageContainer.jsx";
+import PageHeader from "../components/PageHeader.jsx";
+import StatusTag from "../components/StatusTag.jsx";
 import api from "../services/api";
 
 function formatMaybeDate(value) {
@@ -15,118 +19,150 @@ function formatMaybeCurrency(value) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency: "USD" }).format(value);
 }
 
-function buildColumns(rows, preferredKeys) {
-  if (!rows.length) return [];
-  const first = rows[0];
-  if (!first || typeof first !== "object") return [];
-
-  const keys = preferredKeys.filter((k) => k in first);
-  if (!keys.length) keys.push(...Object.keys(first).slice(0, 6));
-
-  return keys.map((key) => ({
-    title: key,
-    dataIndex: key,
-    key,
-    render: (value) => {
-      if (key.toLowerCase().includes("status")) {
-        const text = String(value ?? "");
-        return text ? <Tag>{text}</Tag> : "";
-      }
-
-      if (key.toLowerCase().includes("price") || key.toLowerCase().includes("amount")) {
-        const currency = formatMaybeCurrency(value);
-        if (currency) return currency;
-      }
-
-      if (key.toLowerCase().includes("created") || key.toLowerCase().includes("updated")) {
-        const dt = formatMaybeDate(value);
-        if (dt) return dt;
-      }
-
-      if (value && typeof value === "object") {
-        return (
-          <Typography.Text code style={{ fontSize: 12 }}>
-            {JSON.stringify(value)}
-          </Typography.Text>
-        );
-      }
-      return String(value ?? "");
-    },
-  }));
+function pickFirst(obj, keys) {
+  if (!obj || typeof obj !== "object") return undefined;
+  for (const k of keys) {
+    if (k in obj) return obj[k];
+  }
+  return undefined;
 }
 
 export default function Products() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   const rows = useMemo(() => (Array.isArray(products) ? products : []), [products]);
+  const filteredRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rows;
+
+    return rows.filter((p) => {
+      const name = String(pickFirst(p, ["name", "title"]) ?? "").toLowerCase();
+      const sku = String(pickFirst(p, ["sku", "code"]) ?? "").toLowerCase();
+      const id = String(pickFirst(p, ["id"]) ?? "").toLowerCase();
+      return name.includes(q) || sku.includes(q) || id.includes(q);
+    });
+  }, [rows, query]);
+
   const columns = useMemo(
-    () =>
-      buildColumns(rows, [
-        "id",
-        "name",
-        "sku",
-        "price",
-        "stock",
-        "quantity",
-        "status",
-        "createdAt",
-      ]),
-    [rows],
+    () => [
+      {
+        title: "Product",
+        key: "name",
+        render: (_, row) => (
+          <Space direction="vertical" size={0}>
+            <Typography.Text strong>
+              {String(pickFirst(row, ["name", "title"]) ?? "Unnamed product")}
+            </Typography.Text>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              ID: {String(pickFirst(row, ["id"]) ?? "—")} • SKU: {String(pickFirst(row, ["sku", "code"]) ?? "—")}
+            </Typography.Text>
+          </Space>
+        ),
+      },
+      {
+        title: "Price",
+        key: "price",
+        align: "right",
+        render: (_, row) => {
+          const price = pickFirst(row, ["price", "amount", "unitPrice"]);
+          const currency = formatMaybeCurrency(price);
+          return currency ?? "—";
+        },
+      },
+      {
+        title: "Stock",
+        key: "stock",
+        align: "right",
+        render: (_, row) => {
+          const stock = pickFirst(row, ["stock", "quantity", "qty", "inventory"]);
+          return String(stock ?? "—");
+        },
+      },
+      {
+        title: "Status",
+        key: "status",
+        render: (_, row) => <StatusTag value={pickFirst(row, ["status", "state"]) ?? ""} />,
+      },
+      {
+        title: "Updated",
+        key: "updatedAt",
+        render: (_, row) => {
+          const dt =
+            formatMaybeDate(pickFirst(row, ["updatedAt", "updated", "createdAt", "created"]) ?? "");
+          return dt || "—";
+        },
+      },
+    ],
+    [],
   );
 
-  useEffect(() => {
-    let cancelled = false;
-    const run = async () => {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await api.get("/admin/products");
-        if (!cancelled) setProducts(res.data);
-      } catch (e) {
-        if (!cancelled) setError(e?.message || "Failed to load products");
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const res = await api.get("/admin/products");
+      setProducts(res.data);
+    } catch (e) {
+      setError(e?.message || "Failed to load products");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  return (
-    <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-      <Space style={{ width: "100%", justifyContent: "space-between" }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: 22 }}>Products</h1>
-          <div style={{ color: "rgba(0,0,0,0.45)", marginTop: 4 }}>
-            Manage your catalog.
-          </div>
-        </div>
-        <Button type="primary">New product</Button>
-      </Space>
+  useEffect(() => {
+    load();
+  }, [load]);
 
-      <div style={{ height: 16 }} />
+  return (
+    <PageContainer>
+      <PageHeader
+        title="Products"
+        subtitle="Manage your catalog and inventory."
+        breadcrumbItems={[{ title: "Home" }, { title: "Products" }]}
+        extra={
+          <>
+            <Input.Search
+              allowClear
+              placeholder="Search name / SKU / ID"
+              style={{ width: 260 }}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <Button icon={<ReloadOutlined />} onClick={load} loading={loading}>
+              Refresh
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />}>
+              New product
+            </Button>
+          </>
+        }
+      />
 
       <Card>
-        {error ? (
-          <Alert type="error" message={error} showIcon style={{ marginBottom: 12 }} />
-        ) : null}
+        {error ? <Alert type="error" message={error} showIcon style={{ marginBottom: 12 }} /> : null}
+
         <Table
           loading={loading}
-          rowKey={(row, idx) => row?.id ?? idx}
+          rowKey={(row, idx) => String(pickFirst(row, ["id"]) ?? idx)}
           columns={columns}
-          dataSource={rows}
+          dataSource={filteredRows}
           pagination={{ pageSize: 10 }}
+          scroll={{ x: true }}
+          expandable={{
+            expandedRowRender: (row) => (
+              <Typography.Paragraph style={{ margin: 0 }}>
+                <Typography.Text code style={{ fontSize: 12 }}>
+                  {JSON.stringify(row, null, 2)}
+                </Typography.Text>
+              </Typography.Paragraph>
+            ),
+          }}
           locale={{ emptyText: "No products found." }}
         />
-
-        {!loading && !rows.length ? (
-          <pre style={{ margin: 0, whiteSpace: "pre-wrap" }}>{JSON.stringify(products, null, 2)}</pre>
-        ) : null}
       </Card>
-    </div>
+    </PageContainer>
   );
 }

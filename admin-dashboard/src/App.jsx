@@ -2,9 +2,11 @@ import {
   AppstoreOutlined,
   DashboardOutlined,
   LogoutOutlined,
+  ReloadOutlined,
   ShoppingCartOutlined,
+  UserOutlined,
 } from "@ant-design/icons";
-import { Button, Layout, Menu, Space, Typography } from "antd";
+import { Button, ConfigProvider, Dropdown, Layout, Menu, Space, Typography } from "antd";
 import {
   Navigate,
   Outlet,
@@ -47,9 +49,34 @@ function AppShell() {
         ? "/orders"
         : "/dashboard";
 
+  const userMenu = {
+    items: [
+      {
+        key: "refresh",
+        icon: <ReloadOutlined />,
+        label: "Reload",
+        onClick: () => window.location.reload(),
+      },
+      { type: "divider" },
+      {
+        key: "logout",
+        icon: <LogoutOutlined />,
+        label: "Logout",
+        onClick: logout,
+      },
+    ],
+  };
+
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <Layout.Sider width={240} collapsible theme="light">
+      <Layout.Sider
+        width={260}
+        collapsible
+        breakpoint="lg"
+        collapsedWidth={72}
+        theme="light"
+        style={{ borderRight: "1px solid rgba(5,5,5,0.06)" }}
+      >
         <div style={{ padding: 16 }}>
           <Space direction="vertical" size={2}>
             <Typography.Text strong>Admin Dashboard</Typography.Text>
@@ -97,12 +124,19 @@ function AppShell() {
           <Space align="center" size={10}>
             <ShoppingCartOutlined />
             <Typography.Text strong>Admin</Typography.Text>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+              {selectedKey === "/dashboard"
+                ? "Dashboard"
+                : selectedKey === "/products"
+                  ? "Products"
+                  : "Orders"}
+            </Typography.Text>
           </Space>
 
           {token ? (
-            <Button icon={<LogoutOutlined />} onClick={logout}>
-              Logout
-            </Button>
+            <Dropdown menu={userMenu} trigger={["click"]}>
+              <Button icon={<UserOutlined />}>Account</Button>
+            </Dropdown>
           ) : (
             <Button onClick={() => navigate("/login")}>Login</Button>
           )}
@@ -117,18 +151,29 @@ function AppShell() {
 }
 
 export default function App() {
+  const token = localStorage.getItem("token");
+
   return (
-    <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="/login" element={<Login />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/orders" element={<Orders />} />
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: "#1677ff",
+          borderRadius: 12,
+        },
+      }}
+    >
+      <Routes>
+        <Route path="/" element={<Navigate to={token ? "/dashboard" : "/login"} replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppShell />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/orders" element={<Orders />} />
+          </Route>
         </Route>
-      </Route>
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to={token ? "/dashboard" : "/login"} replace />} />
+      </Routes>
+    </ConfigProvider>
   );
 }

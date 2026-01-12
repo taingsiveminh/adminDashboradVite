@@ -1,16 +1,32 @@
 import { LockOutlined, MailOutlined } from "@ant-design/icons";
-import { Button, Card, Form, Input, Space, Typography } from "antd";
+import { Button, Card, Checkbox, Form, Input, Space, Typography, message } from "antd";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleFinish = () => {
-    localStorage.setItem("token", "demo-token");
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) navigate("/dashboard", { replace: true });
+  }, [navigate]);
 
-    const fromPath = location.state?.from?.pathname;
-    navigate(fromPath || "/dashboard", { replace: true });
+  const handleFinish = async (values) => {
+    setSubmitting(true);
+    try {
+      // Demo login: accept any email/password and store a token in localStorage.
+      const remember = Boolean(values?.remember);
+      localStorage.setItem("token", "demo-token");
+      localStorage.setItem("remember", remember ? "1" : "0");
+
+      message.success("Signed in");
+      const fromPath = location.state?.from?.pathname;
+      navigate(fromPath || "/dashboard", { replace: true });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -27,7 +43,12 @@ export default function Login() {
 
         <div style={{ height: 16 }} />
 
-        <Form layout="vertical" onFinish={handleFinish}>
+        <Form
+          layout="vertical"
+          onFinish={handleFinish}
+          initialValues={{ email: "admin@example.com", password: "admin", remember: true }}
+          requiredMark={false}
+        >
           <Form.Item
             label="Email"
             name="email"
@@ -52,7 +73,11 @@ export default function Login() {
             />
           </Form.Item>
 
-          <Button type="primary" htmlType="submit" block>
+          <Form.Item name="remember" valuePropName="checked" style={{ marginBottom: 12 }}>
+            <Checkbox>Remember me</Checkbox>
+          </Form.Item>
+
+          <Button type="primary" htmlType="submit" block loading={submitting}>
             Sign in
           </Button>
         </Form>
