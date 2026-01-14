@@ -111,7 +111,13 @@ export default function Orders() {
     setError("");
     try {
       const res = await api.get("/admin/orders");
-      setOrders(res.data);
+      const data = Array.isArray(res.data) ? res.data : [];
+      data.sort((a, b) => {
+        const aId = Number(pickFirstAvailable(a, ["id", "orderId"]) ?? 0);
+        const bId = Number(pickFirstAvailable(b, ["id", "orderId"]) ?? 0);
+        return (Number.isFinite(bId) ? bId : 0) - (Number.isFinite(aId) ? aId : 0);
+      });
+      setOrders(data);
     } catch (e) {
       setError(e?.message || "Failed to load orders");
     } finally {
